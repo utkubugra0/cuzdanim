@@ -119,7 +119,7 @@ class _AnaState extends State<Ana> {
   final abonelikler = <Abonelik>[
     Abonelik('Netflix', 229.99, DateTime.now().add(const Duration(days: 2)), const Color(0xFFE50914)),
     Abonelik('Spotify', 59.99, DateTime.now().add(const Duration(days: 9)), const Color(0xFF1DB954)),
-    Abonelik('İnternet', 449, DateTime.now().add(const Duration(days: 17)), const Color(0xFF5AC8FA)),
+    Abonelik('İnternet', 459, DateTime.now().add(const Duration(days: 17)), const Color(0xFF5AC8FA)),
   ];
 
   // ---------- KALICI KAYIT ----------
