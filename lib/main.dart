@@ -275,92 +275,416 @@ class _AnaState extends State<Ana> {
       );
 
   // ---------- ÖZET ----------
+
+  // ---------- ÖZET ----------
   Widget ozet() {
     final oran = (harcanan / butce).clamp(0.0, 1.0);
     final kalan = butce - harcanan;
+
     final kat = <String, double>{};
     for (final h in harcamalar) {
       kat[h.kategori] = (kat[h.kategori] ?? 0) + h.tutar;
     }
-    final yakin = [...abonelikler]..sort((a, b) => a.kalanGun.compareTo(b.kalanGun));
-    return ListView(padding: const EdgeInsets.only(bottom: 130), children: [
-      baslik('Cüzdan', 'Bu ayın finans özeti'),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: cam(
-          radius: 32,
-          padding: const EdgeInsets.all(24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              const Text('Aylık bütçe', style: TextStyle(color: Colors.white70)),
-              GestureDetector(
-                onTap: butceDuzenle,
-                child: const Icon(CupertinoIcons.pencil_circle, color: Colors.white70),
+
+    final yakin = [...abonelikler]
+      ..sort((a, b) => a.kalanGun.compareTo(b.kalanGun));
+
+    final sonHarcamalar = [...harcamalar]
+      ..sort((a, b) => b.tarih.compareTo(a.tarih));
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 140),
+      children: [
+        // ÜST BAŞLIK
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'HOŞ GELDİN',
+                      style: TextStyle(
+                        color: cAccent,
+                        fontSize: 11,
+                        letterSpacing: 2,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Cüzdanım',
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1,
+                      ),
+                    ),
+                    Text(
+                      'Finansal durumun kontrol altında.',
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(.55),
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ]),
-            const SizedBox(height: 6),
-            Text(tl(kalan < 0 ? 0 : kalan), style: const TextStyle(fontSize: 42, fontWeight: FontWeight.w800, letterSpacing: -1.5)),
-            Text('kaldı · toplam ${tl(butce)}', style: const TextStyle(color: Colors.white60)),
-            const SizedBox(height: 18),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: LinearProgressIndicator(
-                value: oran,
-                minHeight: 10,
-                backgroundColor: Colors.white12,
-                valueColor: AlwaysStoppedAnimation(oran > .85 ? cPink : cAccent),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text('Harcanan ${tl(harcanan)}  (%${(oran * 100).toStringAsFixed(0)})', style: const TextStyle(color: Colors.white70, fontSize: 13)),
-          ]),
+             
+            ],
+          ),
         ),
-      ),
-      const SizedBox(height: 14),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Row(children: [
-          Expanded(child: mini('Abonelikler', tl(aboToplam), CupertinoIcons.bell_fill, cPink)),
-          const SizedBox(width: 12),
-          Expanded(child: mini('Alacak', tl(borclar.where((b) => b.benAlacakliyim && !b.odendi).fold(0.0, (a, b) => a + b.tutar)), CupertinoIcons.arrow_down_left, cAccent)),
-        ]),
-      ),
-      if (yakin.isNotEmpty) ...[
-        sekmeBaslik('Yaklaşan yenilenme'),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: aboKart(yakin.first)),
-      ],
-      sekmeBaslik('Kategoriler'),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: cam(
-          padding: const EdgeInsets.all(18),
-          child: kat.isEmpty
-              ? const Text('Henüz harcama yok. Harcama sekmesinden ekle.', style: TextStyle(color: Colors.white60))
-              : Column(
-                  children: kat.entries.map((e) {
-                    final p = e.value / toplamHarcama;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 7),
-                      child: Row(children: [
-                        Icon(kategoriler[e.key], size: 18, color: cAccent),
-                        const SizedBox(width: 10),
-                        SizedBox(width: 70, child: Text(e.key)),
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: LinearProgressIndicator(value: p, minHeight: 6, backgroundColor: Colors.white12, valueColor: const AlwaysStoppedAnimation(cAccent)),
+
+        // ANA BÜTÇE KARTI
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: cam(
+            radius: 30,
+            child: Container(
+              padding: const EdgeInsets.all(23),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    const Color(0xFF6852A8).withOpacity(.40),
+                    const Color(0xFF172C4C).withOpacity(.65),
+                    const Color(0xFF0D172E).withOpacity(.35),
+                  ],
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'AYLIK BÜTÇE',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                          letterSpacing: 1.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: butceDuzenle,
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(.12),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            CupertinoIcons.pencil,
+                            color: Colors.white,
+                            size: 17,
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Text(tl(e.value), style: const TextStyle(fontSize: 13)),
-                      ]),
-                    );
-                  }).toList(),
-                ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  const Text(
+                    'Kullanılabilir bakiye',
+                    style: TextStyle(
+                      color: Colors.white60,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      tl(kalan < 0 ? 0 : kalan),
+                      style: const TextStyle(
+                        fontSize: 39,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 25),
+
+                  // İLERLEME
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Bütçe kullanımı',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        '%${(oran * 100).toStringAsFixed(0)}',
+                        style: const TextStyle(
+                          color: cAccent,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: oran),
+                      duration: const Duration(milliseconds: 1000),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, child) {
+                        return LinearProgressIndicator(
+                          value: value,
+                          minHeight: 11,
+                          backgroundColor: Colors.white.withOpacity(.12),
+                          valueColor: AlwaysStoppedAnimation(
+                            oran > .85 ? cPink : cAccent,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 19),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'TOPLAM BÜTÇE',
+                            style: TextStyle(
+                              color: Colors.white54,
+                              fontSize: 10,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            tl(butce),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const Text(
+                            'TOPLAM HARCAMA',
+                            style: TextStyle(
+                              color: Colors.white54,
+                              fontSize: 10,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            tl(harcanan),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              color: cPink,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-      ),
-    ]);
+
+        // İSTATİSTİK KARTLARI
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: mini(
+                  'Abonelikler',
+                  tl(aboToplam),
+                  CupertinoIcons.repeat,
+                  cPink,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: mini(
+                  'Alacaklarım',
+                  tl(borclar
+                      .where((b) => b.benAlacakliyim && !b.odendi)
+                      .fold(0.0, (a, b) => a + b.tutar)),
+                  CupertinoIcons.arrow_down_left,
+                  cAccent,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // YAKLAŞAN ABONELİK
+        if (yakin.isNotEmpty) ...[
+          sekmeBaslik('Yaklaşan ödemeler'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: aboKart(yakin.first),
+          ),
+        ],
+
+        // KATEGORİLER
+        sekmeBaslik('Harcama dağılımı'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: cam(
+            radius: 24,
+            padding: const EdgeInsets.all(20),
+            child: kat.isEmpty
+                ? const Text(
+                    'Henüz harcama bulunmuyor.',
+                    style: TextStyle(color: Colors.white60),
+                  )
+                : Column(
+                    children: [
+                      ...kat.entries.map((e) {
+                        final p = toplamHarcama > 0
+                            ? e.value / toplamHarcama
+                            : 0.0;
+
+                        final renkler = [
+                          cAccent,
+                          cPink,
+                          const Color(0xFFB69CFF),
+                          const Color(0xFFFFC66D),
+                          const Color(0xFF64D2FF),
+                          const Color(0xFFFF7D7D),
+                        ];
+
+                        final renk = renkler[
+                            kat.keys.toList().indexOf(e.key) %
+                                renkler.length];
+
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 19),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    kategoriler[e.key] ??
+                                        CupertinoIcons.circle,
+                                    color: renk,
+                                    size: 19,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      e.key,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    tl(e.value),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(20),
+                                child: LinearProgressIndicator(
+                                  value: p,
+                                  minHeight: 7,
+                                  backgroundColor: Colors.white12,
+                                  valueColor:
+                                      AlwaysStoppedAnimation(renk),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+          ),
+        ),
+
+        // SON HARCAMALAR
+        sekmeBaslik('Son harcamalar'),
+        if (sonHarcamalar.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              'Henüz harcama eklenmedi.',
+              style: TextStyle(color: Colors.white60),
+            ),
+          )
+        else
+          ...sonHarcamalar.take(3).map((h) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: cam(
+                radius: 20,
+                padding: const EdgeInsets.all(13),
+                child: Row(
+                  children: [
+                    ikon(
+                      kategoriler[h.kategori] ??
+                          CupertinoIcons.square_grid_2x2,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            h.baslik,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                          ),
+                          Text(
+                            '${h.kategori} · ${tarihYaz(h.tarih)}',
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      '-${tl(h.tutar)}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: cPink,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+      ],
+    );
   }
+
 
   Widget sekmeBaslik(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(26, 24, 26, 10),
