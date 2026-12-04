@@ -504,6 +504,36 @@ class _AnaState extends State<Ana> {
         ),
 
         // İSTATİSTİK KARTLARI
+        
+if (oran >= 0.8)
+  Padding(
+    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+    child: cam(
+      radius: 18,
+      padding: const EdgeInsets.all(15),
+      child: Row(
+        children: [
+          Icon(
+            CupertinoIcons.exclamationmark_triangle_fill,
+            color: oran >= 1 ? cPink : const Color(0xFFFFC66D),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              oran >= 1
+                  ? 'Bütçeni aştın! Harcamalarına dikkat et.'
+                  : 'Bütçenin %${(oran * 100).toStringAsFixed(0)} kadarını kullandın.',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
           child: Row(

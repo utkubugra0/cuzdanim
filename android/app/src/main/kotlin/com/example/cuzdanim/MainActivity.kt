@@ -1,4 +1,4 @@
-package com.example.cuzdanim
+package com.cuzdanim.wallet
 
 import io.flutter.embedding.android.FlutterActivity
 
